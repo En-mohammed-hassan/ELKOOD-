@@ -38,6 +38,8 @@ type MonthCount = {
 
 type MonthSummary = {
   totalReservations: number
+  monthlyDental: number
+  monthlyLaser: number
   upcomingReservations: number
   upcomingDental: number
   upcomingLaser: number
@@ -45,6 +47,8 @@ type MonthSummary = {
 
 const EMPTY_MONTH_SUMMARY: MonthSummary = {
   totalReservations: 0,
+  monthlyDental: 0,
+  monthlyLaser: 0,
   upcomingReservations: 0,
   upcomingDental: 0,
   upcomingLaser: 0,
@@ -256,14 +260,22 @@ export function ReservationCalendarView({
               <p className="font-semibold capitalize">
                 {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month)}
               </p>
-              <p className="mx-auto mt-0.5 max-w-72 text-xs leading-relaxed text-muted-foreground">
-                {t("reservations.monthUpcomingBreakdown", {
-                  laser: monthSummary.upcomingLaser,
-                  dental: monthSummary.upcomingDental,
-                  upcoming: monthSummary.upcomingReservations,
-                  total: monthSummary.totalReservations,
-                })}
-              </p>
+              <div className="mx-auto mt-0.5 max-w-72 space-y-0.5 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  {t("reservations.monthUpcomingBreakdown", {
+                    laser: monthSummary.upcomingLaser,
+                    dental: monthSummary.upcomingDental,
+                    upcoming: monthSummary.upcomingReservations,
+                  })}
+                </p>
+                <p>
+                  {t("reservations.monthCount", {
+                    count: monthSummary.totalReservations,
+                    laser: monthSummary.monthlyLaser,
+                    dental: monthSummary.monthlyDental,
+                  })}
+                </p>
+              </div>
             </div>
             <Button
               size="icon"

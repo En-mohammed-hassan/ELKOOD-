@@ -18,27 +18,32 @@ function clinicDateKey(date: Date): string {
 }
 
 export async function getScheduleMonth(from: Date, to: Date) {
-  const reservations = await prisma.reservation.findMany({
-    where: { appointmentDate: { gte: from, lt: to } },
-    select: { appointmentDate: true, serviceType: true },
-    orderBy: { appointmentDate: "asc" },
-  })
+  const now = new Date()
+  const [reservations, upcomingDental, upcomingLaser] = await Promise.all([
+    prisma.reservation.findMany({
+      where: { appointmentDate: { gte: from, lt: to } },
+      select: { appointmentDate: true, serviceType: true },
+      orderBy: { appointmentDate: "asc" },
+    }),
+    prisma.reservation.count({
+      where: { appointmentDate: { gt: now }, serviceType: "DENTAL" },
+    }),
+    prisma.reservation.count({
+      where: { appointmentDate: { gt: now }, serviceType: "LASER" },
+    }),
+  ])
 
   const counts = new Map<string, number>()
-  const now = Date.now()
-  let upcomingDental = 0
-  let upcomingLaser = 0
+  let monthlyDental = 0
+  let monthlyLaser = 0
 
   for (const reservation of reservations) {
     const key = clinicDateKey(reservation.appointmentDate)
     counts.set(key, (counts.get(key) ?? 0) + 1)
-
-    if (reservation.appointmentDate.getTime() > now) {
-      if (reservation.serviceType === "LASER") {
-        upcomingLaser += 1
-      } else {
-        upcomingDental += 1
-      }
+    if (reservation.serviceType === "LASER") {
+      monthlyLaser += 1
+    } else {
+      monthlyDental += 1
     }
   }
 
@@ -49,6 +54,8 @@ export async function getScheduleMonth(from: Date, to: Date) {
     })),
     summary: {
       totalReservations: reservations.length,
+      monthlyDental,
+      monthlyLaser,
       upcomingReservations: upcomingDental + upcomingLaser,
       upcomingDental,
       upcomingLaser,
