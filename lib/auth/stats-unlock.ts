@@ -39,13 +39,14 @@ export async function signStatsUnlockToken(staffSub: string): Promise<string> {
     .sign(getSecret())
 }
 
-export async function verifyStatsUnlockToken(token: string): Promise<boolean> {
+export async function verifyStatsUnlockToken(token: string, expectedSub?: string): Promise<boolean> {
   try {
     const { payload } = await jwtVerify(token, getSecret(), {
       issuer: STATS_JWT_ISSUER,
       algorithms: ["HS256"],
     })
-    return payload.scope === "stats" && typeof payload.sub === "string"
+    return payload.scope === "stats" && typeof payload.sub === "string" &&
+      (expectedSub === undefined || payload.sub === expectedSub)
   } catch {
     return false
   }

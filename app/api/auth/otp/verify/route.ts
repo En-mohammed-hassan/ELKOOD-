@@ -154,6 +154,7 @@ export async function POST(request: Request) {
 
     const res = NextResponse.json({
       ok: true,
+      ...(request.headers.get("x-client-type") === "mobile" ? { accessToken: token } : {}),
       user: {
         role: role,
         phone: user.phone,
@@ -161,6 +162,7 @@ export async function POST(request: Request) {
         kind: role === "ADMIN" ? ("admin" as const) : ("patient" as const),
       },
     })
+    res.headers.set("Cache-Control", "no-store")
     res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions())
     return res
   } catch (e) {

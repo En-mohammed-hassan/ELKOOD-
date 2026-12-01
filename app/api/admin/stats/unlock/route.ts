@@ -41,7 +41,9 @@ export async function POST(request: Request) {
   }
 
   const token = await signStatsUnlockToken(session.sub)
-  const res = NextResponse.json({ data: { unlocked: true } })
+  const res = NextResponse.json({ data: { unlocked: true,
+    ...(request.headers.get("x-client-type") === "mobile" ? { accessToken: token } : {}),
+  } }, { headers: { "Cache-Control": "no-store" } })
   res.cookies.set(STATS_UNLOCK_COOKIE, token, statsUnlockCookieOptions())
   return res
 }
